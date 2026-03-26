@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>求人作成ナビゲーター</title>
+    <style>
+        :root { --biz-high: #b91c1c; --biz-mid: #1e40af; --herp: #059669; --bg: #f8fafc; --accent: #475569; }
+        body { font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif; background: var(--bg); color: #1e293b; padding: 20px; line-height: 1.6; }
+        .container { max-width: 950px; margin: 0 auto; background: white; padding: 35px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+        
+        /* ① 活用の流れ */
+        .guide-box { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 30px; }
+        .guide-title { font-weight: bold; color: var(--accent); margin-bottom: 12px; font-size: 16px; text-align: center;}
+        .step-list { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+        .step-item { flex: 1; background: white; padding: 15px; border-radius: 10px; border: 1px solid #cbd5e0; text-align: center; }
+        .step-num { display: inline-block; width: 24px; height: 24px; background: #0f172a; color: white; border-radius: 50%; text-align: center; line-height: 24px; font-weight: bold; margin-bottom: 8px; }
+
+        h1 { text-align: center; color: #0f172a; margin-bottom: 25px; font-size: 26px; }
+        
+        .area-title { font-weight: bold; margin-bottom: 10px; font-size: 16px; color: #0f172a;}
+        .type-selector { display: flex; gap: 12px; margin-bottom: 25px; }
+        .type-btn { flex: 1; padding: 18px; border: 2px solid #e2e8f0; border-radius: 12px; cursor: pointer; font-weight: bold; text-align: center; transition: 0.3s; font-size: 15px;}
+        .type-btn.active[data-type="high"] { border-color: var(--biz-high); background: #fef2f2; color: var(--biz-high); }
+        .type-btn.active[data-type="mid"] { border-color: var(--biz-mid); background: #eff6ff; color: var(--biz-mid); }
+        .type-btn.active[data-type="herp"] { border-color: var(--herp); background: #ecfdf5; color: var(--herp); }
+
+        /* ② 入力エリア */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .full { grid-column: span 2; }
+        .field { padding: 18px; border-radius: 12px; border: 1px solid #e2e8f0; background: #fff; position: relative; }
+        
+        /* 必須項目の赤い太枠 + 「必須」ラベル */
+        .field.required { border: 2px solid #ef4444; background: #fffaf0; }
+        .field.required::before {
+            content: "入力必須";
+            position: absolute;
+            top: -10px;
+            right: 15px;
+            background: #ef4444;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 2px 10px;
+            border-radius: 20px;
+            z-index: 1;
+        }
+        
+        label { display: block; font-weight: bold; margin-bottom: 4px; font-size: 15px; color: #1e293b; }
+        .q-label { font-size: 13px; color: #b91c1c; font-weight: bold; display: block; margin-bottom: 5px; background: #fee2e2; padding: 4px 8px; border-radius: 4px;}
+        .input-guide { font-size: 11px; color: #64748b; margin-bottom: 10px; line-height: 1.4; display: block; border-left: 2px solid #cbd5e0; padding-left: 8px;}
+        textarea, input { width: 100%; padding: 12px; border: 1px solid #cbd5e0; border-radius: 8px; box-sizing: border-box; font-size: 14px; }
+        
+        /* ③ コピーボタン */
+        .generate-btn { width: 100%; padding: 22px; border: none; border-radius: 15px; color: white; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 30px; background: #0f172a; transition: 0.3s; }
+        .generate-btn:hover { background: #1e293b; transform: translateY(-2px); }
+
+        #next-step { display: none; margin-top: 30px; padding: 30px; border-radius: 18px; background: #ecfdf5; border: 2px solid #10b981; text-align: center; }
+        .gem-link { display: inline-block; margin-top: 18px; padding: 18px 50px; background: #10b981; color: white; text-decoration: none; border-radius: 12px; font-weight: bold; font-size: 19px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="guide-box">
+        <div class="guide-title">📖 活用の流れ</div>
+        <div class="step-list">
+            <div class="step-item"><span class="step-num">①</span><br>媒体を選択</div>
+            <div class="step-item"><span class="step-num">②</span><br>現場に質問し入力</div>
+            <div class="step-item"><span class="step-num">③</span><br>指示文をコピーしGemへ</div>
+        </div>
+    </div>
+
+    <h1>求人作成ナビゲーター</h1>
+    
+    <div class="area-title"><span class="step-num" style="background:#475569;">①</span> 作成する媒体を選択してください</div>
+    <div class="type-selector">
+        <div class="type-btn active" data-type="high" onclick="selectType('high')">🔥 ビズリーチ(ハイクラス)</div>
+        <div class="type-btn" data-type="mid" onclick="selectType('mid')">🔷 ビズリーチ(ミドル層)</div>
+        <div class="type-btn" data-type="herp" onclick="selectType('herp')">🏠 公式サイト(HERP)</div>
+    </div>
+
+    <div class="area-title"><span class="step-num" style="background:#475569;">②</span> 現場へヒアリングし、空欄を埋めてください</div>
+    <div class="form-grid">
+        <div class="field required">
+            <label>会社名・職種名</label>
+            <input type="text" id="company_name" style="margin-bottom:10px" placeholder="会社名（例：BPIO）">
+            <input type="text" id="job_title" placeholder="職種名（例：DXコンサルタント）">
+        </div>
+
+        <div class="field required">
+            <label>既存求人のトーン</label>
+            <span class="q-label">「既存求人やHPの文章を1〜2文ください」</span>
+            <textarea id="old_jd" rows="2" placeholder="語尾（ですます/である）を確認します。"></textarea>
+        </div>
+
+        <div class="field full required">
+            <label>現状の課題（募集背景）</label>
+            <span class="q-label">「今、誰が・何に困っていますか？ 放置すると半年後どうなりますか？」</span>
+            <p class="input-guide">例：代表が全案件を抱えパンク。意思決定が遅れ失注が増えている。現場はExcel管理の限界。</p>
+            <textarea id="pain" rows="3"></textarea>
+        </div>
+
+        <div class="field required">
+            <label>1年後の「成功」の定義</label>
+            <span class="q-label">「1年後の評価面談で、最高評価をつけるとしたら何を達成した時？」</span>
+            <p class="input-guide">例：月100時間のルーチン作業をSaaS導入でゼロにする。PMとして3件完遂。</p>
+            <textarea id="success" rows="2"></textarea>
+        </div>
+
+        <div class="field">
+            <label>入社後の期待値・与えられる権限</label>
+            <span class="q-label">「その人が自由に動かせる予算や、決定できる範囲はどこまで？」</span>
+            <p class="input-guide">例：予算500万までの即決権、代表直下、1000社の財務データアクセス権。</p>
+            <textarea id="power" rows="2"></textarea>
+        </div>
+
+        <div class="field required">
+            <label>企業の競合優位性（強み）</label>
+            <span class="q-label">「他社と迷っている人に『うちならこれが手に入る』と言える強みは？」</span>
+            <p class="input-guide">例：会計母体で財務知見が深い。自社で40事業を運営している、等。</p>
+            <textarea id="strength" rows="2"></textarea>
+        </div>
+
+        <div class="field">
+            <label>一緒に働くメンバーのプロファイル</label>
+            <span class="q-label">「チームにはどんな経歴の人がいますか？ 専門性は？」</span>
+            <p class="input-guide">例：Big4出身のコンサル、元上場企業の経理部長、20代の爆速エンジニア集団。</p>
+            <textarea id="member" rows="2"></textarea>
+        </div>
+
+        <div class="field full">
+            <label>主なツール・入社後にぶつかりやすい壁</label>
+            <span class="q-label">「主なツールは？ 入社直後に嫌気がさすような泥臭い面は？」</span>
+            <p class="input-guide">例：Slack/MF。最初の3ヶ月はデータ整理など地味な作業が8割。ITへの粘り強い説明。</p>
+            <textarea id="gap" rows="2"></textarea>
+        </div>
+    </div>
+
+    <div class="area-title" style="margin-top:30px;"><span class="step-num" style="background:#475569;">③</span> 完了したらボタンを押してください</div>
+    <button class="generate-btn" onclick="generate()">ヒアリング完了！指示文をコピーしてGemへ</button>
+
+    <div id="next-step">
+        <p style="margin:0; font-size: 20px; font-weight:bold; color:#065f46;">✨ コピーに成功しました！</p>
+        <p style="margin:8px 0 0 0; color:#065f46;">下のボタンからGemを開き、貼り付けて送信してください。</p>
+        <a href="https://gemini.google.com/gem/1auVaAkotH7mXsC6BaHS_E3k9LCUqJ_rv?usp=sharing" target="_blank" class="gem-link">求人作成職人（Gem）を起動</a>
+    </div>
+</div>
+
+<script>
+let currentType = 'high';
+function selectType(type) {
+    currentType = type;
+    document.querySelectorAll('.type-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`[data-type="${type}"]`).classList.add('active');
+}
+function generate() {
+    const d = {
+        company: document.getElementById('company_name').value.trim(),
+        job: document.getElementById('job_title').value.trim(),
+        old: document.getElementById('old_jd').value,
+        pain: document.getElementById('pain').value,
+        success: document.getElementById('success').value,
+        power: document.getElementById('power').value,
+        strength: document.getElementById('strength').value,
+        member: document.getElementById('member').value,
+        gap: document.getElementById('gap').value
+    };
+    if (!d.company || !d.job) { alert("「会社名」と「職種名」は必須入力です。"); return; }
+
+    const prompt = `以下の情報を元に、【${currentType.toUpperCase()}向け】の求人票を生成せよ。
+# 案件情報：企業：${d.company} / 職種：${d.job}
+# 入力データ
+- 現状の課題：${d.pain}
+- 成功定義：${d.success}
+- 期待値/権限：${d.power}
+- 競合優位性：${d.strength}
+- メンバー：${d.member}
+- 壁/ツール：${d.gap}
+- 参考トーン：${d.old}`;
+
+    navigator.clipboard.writeText(prompt).then(() => {
+        document.getElementById('next-step').style.display = 'block';
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    });
+}
+</script>
+</body>
+</html>
